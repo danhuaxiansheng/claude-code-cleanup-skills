@@ -1,11 +1,39 @@
 ---
-name: page-flow-cleanup-audit
-description: 清理页面/功能流的多余状态源、重复计算与无意义防御 UI；保留真实 loading/empty/error/permission/lifecycle。
+name: page-flow-cleanup
+description: >-
+  清理页面/功能流的多余状态源、重复计算与用户可见假防御 UI；保留真实
+  loading/empty/error/permission/lifecycle。模块壳／兼容导出用
+  code-necessity-cleanup；保行为搬家用 safe-refactor；文案拐杖用
+  copy-surface-cleanup。
 ---
 
-# 页面流程清理审计
+# 页面流程清理
 
-多余 source of truth、生命周期与假防御 UI 用本技能；wrapper／兼容壳／死导出／薄转发用 `code-necessity-cleanup`。
+## 路由
+
+### 用本技能
+
+- 页面／功能流的多余 source of truth、重复 query／派生
+- query／mutation 生命周期与 invalidation 混乱
+- **用户可见**假防御 UI（不可能态 guard、恒定参数驱动的分支）
+- 真实 loading／empty／error／permission／lifecycle 与假防御的区分
+
+### 改用其它技能
+
+| 场景 | 技能 |
+|------|------|
+| wrapper／兼容壳／死导出／薄转发／模块级假防御 | `code-necessity-cleanup` |
+| 保行为的搬家／抽模块，且用户未要求砍兼容 | `safe-refactor` |
+| 标语、提示、次要标签等文案拐杖 | `copy-surface-cleanup` |
+
+### 与 `code-necessity-cleanup` 的硬分工
+
+同一句「删防御代码」按对象分流，不要两技能各砍一半却边界不清：
+
+- **本技能**：页面组件里为 loading／empty／error／permission／lifecycle／SoT 服务的分支与重复状态源
+- **`code-necessity-cleanup`**：导出、helper、配置、兼容层、包入口上的假防御与薄壳
+
+若候选同时像薄壳又挂在页面态上：先定权威路径与 SoT；态／query 归本技能，壳／死导出归 `code-necessity-cleanup`。
 
 ## 原则
 
@@ -107,9 +135,11 @@ description: 清理页面/功能流的多余状态源、重复计算与无意义
 7. 只保留影响结果的字段来简化 query key。
 8. 每次删除 source 或 helper 后重新搜索残留。
 
-不要“以防万一”做数据规范化。保持外科式编辑，并绑定到被审计流程。
+不要“以防万一”做数据规范化。保持外科式编辑，并绑定到被清理流程。
 
 不要把精力花在注释清理上，除非注释已经过期、误导或因代码编辑而孤立。
+
+清理中若发现仅转发壳、兼容导出、零消费者死代码，移交 `code-necessity-cleanup`；文案拐杖移交 `copy-surface-cleanup`；仅需保行为搬家时移交 `safe-refactor`。
 
 ### 6. 完成门槛
 
@@ -120,6 +150,7 @@ description: 清理页面/功能流的多余状态源、重复计算与无意义
 3. 确认剩余防御分支都是真实 loading、empty、error、permission、lifecycle、external-input 或领域可空状态。
 4. 确认修改过的共享 helper/type 已有下游验证覆盖。
 5. 说明有意不动的候选及原因。
+6. 说明已移交其它技能的候选（壳／兼容／文案／保行为搬家）及去向。
 
 ## 证据链
 
@@ -167,5 +198,6 @@ description: 清理页面/功能流的多余状态源、重复计算与无意义
 - 收紧的类型边界。
 - 残留搜索和验证命令。
 - 未触碰的无关 dirty 文件。
+- 移交：`code-necessity-cleanup`／`safe-refactor`／`copy-surface-cleanup` 的项（若有）。
 
 需要反驳时明确说明：“这不是防御代码，而是真实的业务空态/错误态/权限态/生命周期状态。”

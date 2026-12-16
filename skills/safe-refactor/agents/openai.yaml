@@ -1,4 +1,4 @@
 interface:
-  display_name: "Safe Refactor"
-  short_description: "Preserve behavior through structural change"
-  default_prompt: "Use $safe-refactor to restructure this code while preserving behavior."
+  display_name: "安全重构"
+  short_description: "保行为地抽取、合并与搬所有权；砍兼容改用代码必要性清理。"
+  default_prompt: "使用 $safe-refactor：先定行为边界并跑改前验证，再抽取／合并／搬所有权；保持公共接口与失败行为；用户要砍兼容、薄壳或死路径时改用 $code-necessity-cleanup；改后跑相同验证。"

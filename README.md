@@ -7,6 +7,8 @@ Most dead-code checks stop at "has zero references." Real cleanup often starts a
 This repository provides four small skills that help any AI coding agent and any human reviewer make those calls with evidence.
 
 > **Breaking (0.2.0):** `necessary-code-audit` and `unused-code-audit` are merged into `code-necessity-cleanup`. Install and invoke the new name; old paths are not kept.
+>
+> **Breaking (0.3.0):** `page-flow-cleanup-audit` renamed to `page-flow-cleanup`. Install and invoke the new name; old path is not kept.
 
 ## Why Use This
 
@@ -23,21 +25,22 @@ Use these skills when you ask questions like:
 
 ## The Four-Skill System
 
-`code-necessity-cleanup` is the main entrypoint for structural cleanup.
+| User intent | Skill |
+|-------------|--------|
+| Wrappers, compatibility shells, dead exports, module-level fake defenses | `code-necessity-cleanup` |
+| Page / feature SoT, query lifecycle, **user-visible** fake-defense UI | `page-flow-cleanup` |
+| Extract / merge / move ownership **without** dropping compatibility | `safe-refactor` |
+| Slogans, hints, secondary-label copy crutches | `copy-surface-cleanup` |
 
-It decides whether current code truly needs a file, export, wrapper, compatibility layer, fallback, default value, defensive branch, or public API — and proves zero-consumer dead code before deletion.
+**Hard split on "remove defensive code":** module / package / export guards → `code-necessity-cleanup`; page loading／empty／error／permission／lifecycle／SoT branches → `page-flow-cleanup`. If both apply, fix SoT first, then shells.
 
-`page-flow-cleanup-audit` handles user-visible behavior.
+`code-necessity-cleanup` is the main entrypoint for structural cleanup: used-but-unnecessary abstractions plus proven zero-consumer dead code.
 
-It audits pages and feature flows by tracing state sources, queries, mutations, permissions, errors, duplicated calculations, and defensive UI.
+`page-flow-cleanup` cleans user-visible flow ownership and defensive UI without removing real lifecycle states.
 
-`safe-refactor` preserves behavior while restructuring.
+`safe-refactor` preserves behavior while restructuring. If the user wants thin shells and legacy paths gone, switch to `code-necessity-cleanup`.
 
-Use it for extract / merge / move ownership when the user did not ask to drop compatibility. If they want thin shells and legacy paths gone, switch to `code-necessity-cleanup`.
-
-`copy-surface-cleanup` cleans copy crutches.
-
-It removes slogans, hints, and secondary labels; when removing copy makes the task unclear, fix layout or control labels instead of adding crutches back.
+`copy-surface-cleanup` removes copy crutches; when removing copy makes the task unclear, fix layout or control labels instead of adding crutches back. SoT problems hand off to `page-flow-cleanup`.
 
 ## What Normal Unused Audits Miss
 
@@ -85,7 +88,7 @@ skills/
     SKILL.md
     agents/openai.yaml
     scripts/find-unused-export-candidates.mjs
-  page-flow-cleanup-audit/
+  page-flow-cleanup/
     SKILL.md
     agents/openai.yaml
   safe-refactor/
@@ -116,7 +119,7 @@ For Codex-style local installs, copy the specific skill folders you want:
 
 ```text
 skills/code-necessity-cleanup/
-skills/page-flow-cleanup-audit/
+skills/page-flow-cleanup/
 skills/safe-refactor/
 skills/copy-surface-cleanup/
 ```
@@ -134,7 +137,7 @@ claude-code-cleanup-skills/
 │   │   ├── SKILL.md
 │   │   ├── agents/openai.yaml
 │   │   └── scripts/find-unused-export-candidates.mjs
-│   ├── page-flow-cleanup-audit/
+│   ├── page-flow-cleanup/
 │   │   ├── SKILL.md
 │   │   └── agents/openai.yaml
 │   ├── safe-refactor/
@@ -170,7 +173,7 @@ unused config, and defensive branches that current code does not need.
 ```
 
 ```text
-Use page-flow-cleanup-audit on this settings page.
+Use page-flow-cleanup on this settings page.
 Find duplicated state sources, defensive UI guards, stale query invalidation,
 and compatibility branches that are no longer needed.
 ```

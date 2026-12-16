@@ -6,17 +6,17 @@
   },
   "metadata": {
     "description": "Agent skills for code necessity cleanup, page-flow simplification, safe refactor, and copy-surface cleanup",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "plugins": [
     {
       "name": "claude-code-cleanup-skills",
-      "description": "Collection of code cleanup skills for necessity cleanup, page-flow audits, safe refactor, and copy-surface cleanup",
+      "description": "Collection of code cleanup skills for necessity cleanup, page-flow cleanup, safe refactor, and copy-surface cleanup",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/code-necessity-cleanup",
-        "./skills/page-flow-cleanup-audit",
+        "./skills/page-flow-cleanup",
         "./skills/safe-refactor",
         "./skills/copy-surface-cleanup"
       ]
@@ -31,12 +31,12 @@
       ]
     },
     {
-      "name": "page-flow-cleanup-audit",
+      "name": "page-flow-cleanup",
       "description": "Clean page and feature flows by tracing state sources, queries, mutations, permissions, errors, and duplicated calculations",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/page-flow-cleanup-audit"
+        "./skills/page-flow-cleanup"
       ]
     },
     {

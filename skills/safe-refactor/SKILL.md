@@ -1,18 +1,71 @@
 ---
 name: safe-refactor
-description: Behavior-preserving structural edits (extract, merge, move ownership) with verification before and after. When the user wants to drop compatibility, thin wrappers, or dead paths, use code-necessity-cleanup instead.
+description: >-
+  保行为的结构改动（抽取、合并、搬所有权），改前改后均需验证。用户要砍兼容、薄壳或死路径时改用
+  code-necessity-cleanup。页面 SoT／假防御 UI 用 page-flow-cleanup；文案拐杖用
+  copy-surface-cleanup。
 ---
 
-# Safe refactor
+# 安全重构
 
-Define behavior-preservation boundary and establish verification before structural edits.
+## 路由
 
-- Keep feature changes outside refactor.
-- Move one ownership boundary at a time.
-- Preserve public interfaces, failure behavior, ordering, and compatibility unless explicitly scoped.
-- Keep intermediate states buildable and testable.
-- Avoid dependency or configuration growth without correctness need.
+### 用本技能
 
-保行为搬家用本技能。用户明确「不要兼容／砍薄壳／意义不大／清死代码」时改用 `code-necessity-cleanup`。
+- 抽取／合并／搬所有权，且要求行为不变
+- 公共接口、失败行为、顺序、兼容面默认保留
+- 用户未要求「不要兼容／砍薄壳／清死代码」
 
-Run same proof after change. Stop when behavior matches and requested structure is achieved.
+### 改用其它技能
+
+| 场景 | 技能 |
+|------|------|
+| 砍兼容、薄壳、死导出、模块级假防御 | `code-necessity-cleanup` |
+| 页面／功能流多余 SoT、假防御 UI、生命周期 | `page-flow-cleanup` |
+| 标语、提示、次要标签等文案拐杖 | `copy-surface-cleanup` |
+
+用户明确「不要兼容／砍薄壳／意义不大／清死代码」时，即使用户口头说 refactor，也走 `code-necessity-cleanup`。
+
+## 原则
+
+- 功能变更不混进本轮重构。
+- 一次只搬一个所有权边界。
+- 除非用户明确放开，否则保留公共接口、失败行为、顺序与兼容面。
+- 中间态须可构建、可验证。
+- 不为「看起来整齐」增加依赖或配置。
+- 禁止为搬家再造一层仅转发壳；新位置应成为权威路径。
+
+## 基线
+
+开始时收集：
+
+- `git status --short --untracked-files=all`
+- `git diff --name-status -- <scope>` 与 `git diff --cached --name-status -- <scope>`
+- 行为边界：公开 API、副作用、错误路径、顺序、持久化形状
+- 改前验证：最窄测试／typecheck／smoke（记下命令与结果）
+
+不要假设 dirty／staged 是自己造成的；不要回滚无关变更。
+
+## 工序
+
+1. 用一两句话写清行为边界与目标结构（从哪搬到哪、谁成为权威）。
+2. 跑改前证明并记录。
+3. 搬一个边界：更新调用方直连新位置；删除旧位置或使其成为唯一权威（不留双路径）。
+4. 若发现兼容壳／死导出／假防御且用户意图允许删除 → 停本技能工序，移交 `code-necessity-cleanup`。
+5. 跑与改前相同的证明；失败则先修到行为对齐。
+6. 残留搜索：旧 path、旧符号、双入口。
+
+## 完成门槛
+
+- 改后证明与改前一致（或差异仅来自用户明确允许的边界）。
+- 无双路径／仅转发壳残留（除非用户要求暂留且已标明移交）。
+- 请求的结构目标已达成。
+- 无关 dirty 未被动到。
+
+## 报告
+
+简洁三块：
+
+- **已搬**：所有权／模块边界变更（旧 → 新）
+- **已保留**：公共行为与兼容面（若有刻意保留）
+- **已验证**：改前／改后命令与结果；移交 `code-necessity-cleanup` 等项（若有）

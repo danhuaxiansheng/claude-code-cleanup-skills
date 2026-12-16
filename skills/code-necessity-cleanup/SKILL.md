@@ -2,8 +2,8 @@
 name: code-necessity-cleanup
 description: >-
   按权威路径清理仍被使用但不必要的代码与零消费者死代码：wrapper、兼容壳、legacy
-  redirect、prefs 迁移、薄转发、双路径 barrel、假防御。用于用户提到清理兼容、意义不大、
-  必要性、死代码、零引用、薄壳、双路径时。页面 SoT／生命周期用 page-flow-cleanup-audit；
+  redirect、prefs 迁移、薄转发、双路径 barrel、模块级假防御。用于清理兼容、意义不大、
+  必要性、死代码、零引用、薄壳、双路径。页面 SoT／生命周期用 page-flow-cleanup；
   保行为搬家用 safe-refactor；文案面用 copy-surface-cleanup。
 ---
 
@@ -13,9 +13,9 @@ description: >-
 
 优化目标是「当前是否必要」，不是「是否还有引用」。有调用方仍可能只是包装、兼容面、假防御或陈旧入口。
 
-以合并／迁移后的**权威路径**为唯一真相（路由、模块、prefs 字段、公开 subpath）。双轨与旧入口默认判为兼容面，不默认保留。
+以合并／迁移后的**权威路径**为唯一真相（路由、模块、prefs／schema 字段、公开 subpath）。双轨与旧入口默认判为兼容面，不默认保留。
 
-同包实现互引走定义文件；仅转发的 `index.ts`／Drawer／Seg 壳在清理中主动拆掉。禁止为删旧抽象而造新抽象。
+同包实现互引走定义文件；仅转发的 barrel／容器壳在清理中主动拆掉。禁止为删旧抽象而造新抽象。
 
 不要删除真实运行约束：loading、empty、error、permission、lifecycle、浏览器／SSR、配额、外部输入、合法领域可空。
 
@@ -23,16 +23,34 @@ description: >-
 
 用户指定的目录／功能必须同轮扫完作用域再停；不要因第一批明显项就收工。用户说「继续」才扩域。
 
-## 何时用／不用
+## 路由
 
-| 用本技能 | 改用其它技能 |
-|----------|----------------|
-| wrapper／facade／仅转发壳 | `page-flow-cleanup-audit`：多余 SoT、假防御 UI、生命周期分支 |
-| legacy redirect、双路径、旧 prefs 剥除／魔数迁移 | `safe-refactor`：保行为的搬家／抽模块（用户未要求砍兼容） |
-| 有调用但不必要的 helper／布尔别名／薄类型 | `copy-surface-cleanup`：标语、次要标签、文案拐杖 |
-| 已证明零消费者的文件／导出 | |
+### 用本技能
 
-用户明确「不要兼容／砍薄壳／意义不大」时，即使用户口头说 refactor，也走本技能而非 `safe-refactor`。
+- wrapper／facade／仅转发壳
+- legacy redirect、双路径、旧 prefs／schema 剥除与魔数迁移
+- 有调用但不必要的 helper／布尔别名／薄类型
+- 已证明零消费者的文件／导出
+- **模块／包边界**上的假防御（恒真参数、不可能分支、过期格式 guard）
+
+用户明确「不要兼容／砍薄壳／意义不大／清死代码」时，即使用户口头说 refactor，也走本技能而非 `safe-refactor`。
+
+### 改用其它技能
+
+| 场景 | 技能 |
+|------|------|
+| 页面／功能流的多余 SoT、query／mutation 生命周期、**用户可见**假防御 UI | `page-flow-cleanup` |
+| 保行为的搬家／抽模块，且用户未要求砍兼容 | `safe-refactor` |
+| 标语、提示、次要标签等文案拐杖 | `copy-surface-cleanup` |
+
+### 与 `page-flow-cleanup` 的硬分工
+
+同一句「删防御代码」按对象分流，不要两技能各砍一半却边界不清：
+
+- **本技能**：导出、helper、配置、兼容层、包入口上的假防御与薄壳
+- **`page-flow-cleanup`**：页面组件里为 loading／empty／error／permission／lifecycle／SoT 服务的分支与重复状态源
+
+若候选同时像薄壳又挂在页面态上：先定权威路径与 SoT；壳／死导出归本技能，态／query 归 `page-flow-cleanup`。
 
 ## 基线
 
@@ -99,11 +117,11 @@ description: >-
 
 ## 清理顺序
 
-1. 兼容层、redirect、prefs 迁移、仅转发壳
+1. 兼容层、redirect、prefs／schema 迁移、仅转发壳
 2. 调用方改为直连权威模块／primitive
 3. 删除新孤立的方法、export、类型、测试断言
 4. 删除因代码变更而孤立或误导的注释／文档表述
-5. 删除假防御分支
+5. 删除模块级假防御分支
 6. 每批后重新做残留搜索；发现新孤立则回到分类
 
 ## 证据

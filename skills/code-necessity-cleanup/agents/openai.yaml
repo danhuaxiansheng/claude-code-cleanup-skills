@@ -1,0 +1,4 @@
+interface:
+  display_name: "代码必要性清理"
+  short_description: "按权威路径砍兼容壳、薄包装与死代码。"
+  default_prompt: "使用 $code-necessity-cleanup：先定权威路径，再清理兼容面／wrapper／假防御与已证明的零消费者死代码；调用方直连 primitive，禁止再造抽象；保留真实 loading／empty／error／permission／lifecycle；同轮扫完作用域并做残留搜索与窄验证。"

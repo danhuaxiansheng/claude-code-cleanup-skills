@@ -1,0 +1,4 @@
+interface:
+  display_name: "表面文案清理"
+  short_description: "砍标语、提示与次要标签；靠文案才懂则改布局。"
+  default_prompt: "使用 $copy-surface-cleanup：标出文案拐杖并删除或改布局；不补回提示；保留权限、护栏、恢复入口与真实告警；不改视觉气质。"

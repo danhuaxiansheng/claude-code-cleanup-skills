@@ -1,10 +1,11 @@
 ---
 name: page-flow-cleanup-audit
-description: |
-  通过追踪状态来源、业务不变量、查询、变更、权限、错误、重复计算和防御代码，审计并清理页面、功能流、组件。用于前端清理、页面清理、功能流清理、source-of-truth 审计、query/mutation 清理、权限/错误状态审查、防御 UI 移除和持续深度清理。
+description: 清理页面/功能流的多余状态源、重复计算与无意义防御 UI；保留真实 loading/empty/error/permission/lifecycle。
 ---
 
 # 页面流程清理审计
+
+多余 source of truth、生命周期与假防御 UI 用本技能；wrapper／兼容壳／死导出／薄转发用 `code-necessity-cleanup`。
 
 ## 原则
 
@@ -17,12 +18,6 @@ description: |
 不要把注释当作清理目标。只有注释错误、因代码变更过期，或描述了已删除行为时才更新。
 
 不要在清理一个组件或 helper 后停止。对于用户请求的页面或流程，必须追踪完整流程边界和影响面后再报告完成。
-
-本技能属于三个清理技能之一：
-
-- 用 `page-flow-cleanup-audit` 处理用户可见流程、状态所有权和业务不变量。
-- 用 `necessary-code-audit` 判断 wrapper、兼容、fallback、默认值和防御代码是否必要。
-- 用 `unused-code-audit` 证明删除的 helper、export 和文件是否仍有消费者。
 
 ## 工作流
 

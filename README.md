@@ -1,10 +1,12 @@
 # Claude Code Cleanup Skills
 
-[Agent Skills](https://agentskills.io) for code cleanup, dead-code audits, necessary-code review, and page-flow simplification.
+[Agent Skills](https://agentskills.io) for code cleanup: necessity cleanup, page-flow simplification, safe refactor, and copy-surface cleanup.
 
 Most dead-code checks stop at "has zero references." Real cleanup often starts after that: wrappers that only forward calls, compatibility APIs kept for history, defensive branches that hide impossible states, stale defaults, duplicate state sources, and public surfaces nobody should depend on anymore.
 
-This repository provides three small skills that help any AI coding agent and any human reviewer make those calls with evidence.
+This repository provides four small skills that help any AI coding agent and any human reviewer make those calls with evidence.
+
+> **Breaking (0.2.0):** `necessary-code-audit` and `unused-code-audit` are merged into `code-necessity-cleanup`. Install and invoke the new name; old paths are not kept.
 
 ## Why Use This
 
@@ -16,20 +18,26 @@ Use these skills when you ask questions like:
 - "Ignore backward compatibility for this cleanup."
 - "Continue deep cleanup until the flow is simple."
 - "Find what a normal unused-code audit would miss."
+- "Move ownership without changing behavior."
+- "Cut slogans and hint copy that only paper over unclear UI."
 
-## The Three-Skill System
+## The Four-Skill System
 
-`necessary-code-audit` is the main entrypoint.
+`code-necessity-cleanup` is the main entrypoint for structural cleanup.
 
-It decides whether current code truly needs a file, export, wrapper, compatibility layer, fallback, default value, defensive branch, or public API.
-
-`unused-code-audit` proves consumption.
-
-It checks whether a directory, file, export, function, component, hook, type, or helper is still consumed before deletion.
+It decides whether current code truly needs a file, export, wrapper, compatibility layer, fallback, default value, defensive branch, or public API — and proves zero-consumer dead code before deletion.
 
 `page-flow-cleanup-audit` handles user-visible behavior.
 
-It audits pages and feature flows by tracing state sources, queries, mutations, permissions, errors, duplicated calculations, and defensive code.
+It audits pages and feature flows by tracing state sources, queries, mutations, permissions, errors, duplicated calculations, and defensive UI.
+
+`safe-refactor` preserves behavior while restructuring.
+
+Use it for extract / merge / move ownership when the user did not ask to drop compatibility. If they want thin shells and legacy paths gone, switch to `code-necessity-cleanup`.
+
+`copy-surface-cleanup` cleans copy crutches.
+
+It removes slogans, hints, and secondary labels; when removing copy makes the task unclear, fix layout or control labels instead of adding crutches back.
 
 ## What Normal Unused Audits Miss
 
@@ -73,14 +81,17 @@ They should preserve:
 
 ```text
 skills/
-  necessary-code-audit/
-    SKILL.md
-    agents/openai.yaml
-  unused-code-audit/
+  code-necessity-cleanup/
     SKILL.md
     agents/openai.yaml
     scripts/find-unused-export-candidates.mjs
   page-flow-cleanup-audit/
+    SKILL.md
+    agents/openai.yaml
+  safe-refactor/
+    SKILL.md
+    agents/openai.yaml
+  copy-surface-cleanup/
     SKILL.md
     agents/openai.yaml
 examples/
@@ -104,9 +115,10 @@ The skills are plain Markdown playbooks with optional metadata. They are not tie
 For Codex-style local installs, copy the specific skill folders you want:
 
 ```text
-skills/necessary-code-audit/
-skills/unused-code-audit/
+skills/code-necessity-cleanup/
 skills/page-flow-cleanup-audit/
+skills/safe-refactor/
+skills/copy-surface-cleanup/
 ```
 
 ## SkillsMP Discovery
@@ -118,14 +130,17 @@ claude-code-cleanup-skills/
 ├── .claude-plugin/
 │   └── marketplace.json
 ├── skills/
-│   ├── necessary-code-audit/
-│   │   ├── SKILL.md
-│   │   └── agents/openai.yaml
-│   ├── unused-code-audit/
+│   ├── code-necessity-cleanup/
 │   │   ├── SKILL.md
 │   │   ├── agents/openai.yaml
 │   │   └── scripts/find-unused-export-candidates.mjs
-│   └── page-flow-cleanup-audit/
+│   ├── page-flow-cleanup-audit/
+│   │   ├── SKILL.md
+│   │   └── agents/openai.yaml
+│   ├── safe-refactor/
+│   │   ├── SKILL.md
+│   │   └── agents/openai.yaml
+│   └── copy-surface-cleanup/
 │       ├── SKILL.md
 │       └── agents/openai.yaml
 └── README.md
@@ -149,18 +164,24 @@ SkillsMP indexes public GitHub repositories that expose `SKILL.md` files with `n
 ## Example Prompts
 
 ```text
-Use necessary-code-audit on src/cache.
+Use code-necessity-cleanup on src/cache.
 Do not preserve backward compatibility. Remove wrappers, stale public APIs,
 unused config, and defensive branches that current code does not need.
-```
-
-```text
-Use unused-code-audit on this component folder before deleting it.
-Check imports, re-exports, public entrypoints, framework conventions, and generated files.
 ```
 
 ```text
 Use page-flow-cleanup-audit on this settings page.
 Find duplicated state sources, defensive UI guards, stale query invalidation,
 and compatibility branches that are no longer needed.
+```
+
+```text
+Use safe-refactor to extract this helper into its own module
+without changing behavior or dropping public APIs.
+```
+
+```text
+Use copy-surface-cleanup on this panel.
+Cut slogans and hint copy; if the task becomes unclear, fix layout
+instead of adding the crutches back.
 ```

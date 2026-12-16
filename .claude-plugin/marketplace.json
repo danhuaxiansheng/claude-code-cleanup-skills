@@ -5,37 +5,29 @@
     "email": "danhuaxiansheng@users.noreply.github.com"
   },
   "metadata": {
-    "description": "Agent skills for code cleanup, dead-code audits, necessary-code review, and page-flow simplification",
-    "version": "0.1.0"
+    "description": "Agent skills for code necessity cleanup, page-flow simplification, safe refactor, and copy-surface cleanup",
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "claude-code-cleanup-skills",
-      "description": "Collection of code cleanup skills for necessary-code audits, unused-code checks, and page-flow cleanup",
+      "description": "Collection of code cleanup skills for necessity cleanup, page-flow audits, safe refactor, and copy-surface cleanup",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/necessary-code-audit",
-        "./skills/unused-code-audit",
-        "./skills/page-flow-cleanup-audit"
+        "./skills/code-necessity-cleanup",
+        "./skills/page-flow-cleanup-audit",
+        "./skills/safe-refactor",
+        "./skills/copy-surface-cleanup"
       ]
     },
     {
-      "name": "necessary-code-audit",
-      "description": "Audit used code to decide whether wrappers, compatibility surfaces, stale APIs, defensive branches, defaults, or configs are still necessary",
+      "name": "code-necessity-cleanup",
+      "description": "Clean used-but-unnecessary wrappers, compatibility surfaces, fake defenses, and proven zero-consumer dead code along the authoritative path",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/necessary-code-audit"
-      ]
-    },
-    {
-      "name": "unused-code-audit",
-      "description": "Prove whether files, exports, helpers, components, hooks, types, and directories still have live consumers before deletion",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./skills/unused-code-audit"
+        "./skills/code-necessity-cleanup"
       ]
     },
     {
@@ -45,6 +37,24 @@
       "strict": false,
       "skills": [
         "./skills/page-flow-cleanup-audit"
+      ]
+    },
+    {
+      "name": "safe-refactor",
+      "description": "Behavior-preserving structural edits; use code-necessity-cleanup when dropping compatibility or thin wrappers",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/safe-refactor"
+      ]
+    },
+    {
+      "name": "copy-surface-cleanup",
+      "description": "Remove slogan, hint, and secondary-label crutches; redesign layout when copy is the only way to understand the UI",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/copy-surface-cleanup"
       ]
     }
   ]

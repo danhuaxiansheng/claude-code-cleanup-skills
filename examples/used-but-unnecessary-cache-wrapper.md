@@ -30,11 +30,11 @@ export async function logout() {
 
 An unused-code scan may report that `CacheInvalidator` is used, because `logout()` calls it.
 
-## Necessary Code Audit
+## code-necessity-cleanup
 
 The better question is whether `logout()` needs that wrapper.
 
-The wrapper adds no current behavior. `onLogout()` only calls `localCache.clear()`. Once the call site is simplified, the wrapper-specific methods and prefix-clearing API can be rechecked.
+The wrapper adds no current behavior. `onLogout()` only calls `localCache.clear()`. Once the call site is simplified, the wrapper-specific methods and prefix-clearing API can be rechecked as newly orphaned dead code.
 
 ## After
 
